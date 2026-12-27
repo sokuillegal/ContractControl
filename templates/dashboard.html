@@ -1,0 +1,94 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Контроль договоров</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="header">
+        <div class="container header-content">
+            <div class="logo">ContractControl</div>
+            <nav>
+                <a href="/">Главная</a>
+                <a href="/contracts">Договоры</a>
+                <a href="/counterparties">Контрагенты</a>
+		<a href="/obligations">Обязательства</a>
+                <a href="/reports">Отчёты</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="welcome">
+            <h1>Панель управления</h1>
+            <p>Контроль исполнения договорных обязательств</p>
+        </section>
+
+        <section class="stats">
+            <div class="stat-card">
+                <span>Всего договоров</span>
+                <strong>{{ total_contracts }}</strong>
+            </div>
+
+            <div class="stat-card">
+                <span>Действующие договоры</span>
+                <strong>{{ active_contracts }}</strong>
+            </div>
+
+            <div class="stat-card warning">
+                <span>Просроченные обязательства</span>
+                <strong>{{ overdue_obligations }}</strong>
+            </div>
+
+            <div class="stat-card">
+                <span>Срок исполнения до 7 дней</span>
+                <strong>{{ upcoming_obligations }}</strong>
+            </div>
+        </section>
+
+        <section class="recent">
+            <h2>Последние добавленные договоры</h2>
+
+            {% if recent_contracts %}
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Номер</th>
+                                <th>Название</th>
+                                <th>Контрагент</th>
+                                <th>Дата окончания</th>
+                                <th>Статус</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for contract in recent_contracts %}
+                                <tr>
+                                    <td>{{ contract.contract_number }}</td>
+                                    <td>{{ contract.title }}</td>
+                                    <td>{{ contract.counterparty_name }}</td>
+                                    <td>{{ contract.end_date }}</td>
+                                    <td>{{ contract.status }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="empty-message">
+                    Договоры пока не добавлены. Здесь будут отображаться последние записи.
+                </p>
+            {% endif %}
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            ContractControl — система контроля исполнения договоров
+        </div>
+    </footer>
+</body>
+</html>

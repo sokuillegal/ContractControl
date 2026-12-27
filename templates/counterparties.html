@@ -1,0 +1,124 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Контрагенты — ContractControl</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="header">
+        <div class="container header-content">
+            <div class="logo">ContractControl</div>
+            <nav>
+                <a href="/">Главная</a>
+                <a href="/contracts">Договоры</a>
+                <a href="/counterparties">Контрагенты</a>
+		<a href="/obligations">Обязательства</a>
+                <a href="/reports">Отчёты</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="welcome">
+            <h1>Контрагенты</h1>
+            <p>Управление организациями и лицами, с которыми заключаются договоры</p>
+        </section>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="message {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <section class="form-card">
+            <h2>Добавить контрагента</h2>
+
+            <form method="POST" action="/counterparties">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="name">Название организации *</label>
+                        <input type="text" id="name" name="name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="inn">ИНН</label>
+                        <input type="text" id="inn" name="inn">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="contact_person">Контактное лицо</label>
+                        <input type="text" id="contact_person" name="contact_person">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phone">Телефон</label>
+                        <input type="text" id="phone" name="phone">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Электронная почта</label>
+                        <input type="email" id="email" name="email">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="address">Адрес</label>
+                        <input type="text" id="address" name="address">
+                    </div>
+                </div>
+
+                <button type="submit" class="primary-button">
+                    Добавить контрагента
+                </button>
+            </form>
+        </section>
+
+        <section class="recent">
+            <h2>Список контрагентов</h2>
+
+            {% if counterparties %}
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Название</th>
+                                <th>ИНН</th>
+                                <th>Контактное лицо</th>
+                                <th>Телефон</th>
+                                <th>Электронная почта</th>
+                                <th>Адрес</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in counterparties %}
+                                <tr>
+                                    <td>{{ item.name }}</td>
+                                    <td>{{ item.inn or "—" }}</td>
+                                    <td>{{ item.contact_person or "—" }}</td>
+                                    <td>{{ item.phone or "—" }}</td>
+                                    <td>{{ item.email or "—" }}</td>
+                                    <td>{{ item.address or "—" }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="empty-message">
+                    Контрагенты пока не добавлены.
+                </p>
+            {% endif %}
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            ContractControl — система контроля исполнения договоров
+        </div>
+    </footer>
+</body>
+</html>

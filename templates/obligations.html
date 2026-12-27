@@ -1,0 +1,168 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Обязательства — ContractControl</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="header">
+        <div class="container header-content">
+            <div class="logo">ContractControl</div>
+            <nav>
+                <a href="/">Главная</a>
+                <a href="/contracts">Договоры</a>
+                <a href="/counterparties">Контрагенты</a>
+                <a href="/obligations">Обязательства</a>
+                <a href="/reports">Отчёты</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="welcome">
+            <h1>Обязательства</h1>
+            <p>Планирование и контроль сроков исполнения договоров</p>
+        </section>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="message {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <section class="form-card">
+            <h2>Добавить обязательство</h2>
+
+            {% if contracts %}
+                <form method="POST" action="/obligations">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="contract_id">Договор *</label>
+                            <select id="contract_id" name="contract_id" required>
+                                <option value="">Выберите договор</option>
+                                {% for item in contracts %}
+                                    <option value="{{ item.id }}">
+                                        {{ item.contract_number }} — {{ item.title }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="title">Название обязательства *</label>
+                            <input type="text" id="title" name="title" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="due_date">Срок исполнения *</label>
+                            <input type="date" id="due_date" name="due_date" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="description">Описание</label>
+                            <input type="text" id="description" name="description">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="primary-button">
+                        Добавить обязательство
+                    </button>
+                </form>
+            {% else %}
+                <p class="empty-message">
+                    Сначала зарегистрируйте хотя бы один договор.
+                </p>
+                <a href="/contracts" class="primary-button link-button">
+                    Перейти к договорам
+                </a>
+            {% endif %}
+        </section>
+
+        <section class="recent">
+            <h2>Список обязательств</h2>
+
+            {% if obligations %}
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Договор</th>
+                                <th>Обязательство</th>
+                                <th>Срок исполнения</th>
+                                <th>Статус</th>
+                                <th>Смена статуса</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in obligations %}
+                                <tr>
+                                    <td>
+                                        {{ item.contract_number }}
+                                        <br>
+                                        <small>{{ item.contract_title }}</small>
+                                    </td>
+                                    <td>
+                                        {{ item.title }}
+                                        {% if item.description %}
+                                            <br>
+                                            <small>{{ item.description }}</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ item.due_date }}</td>
+                                    <td>
+                                        {% if item.status == "Выполнено" %}
+                                            <span class="status-complete">{{ item.status }}</span>
+                                        {% elif item.due_date < today and item.status != "Выполнено" %}
+                                            <span class="status-overdue">Просрочено</span>
+                                        {% else %}
+                                            {{ item.status }}
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <form method="POST"
+                                              action="/obligations/{{ item.id }}/status"
+                                              class="status-form">
+                                            <select name="status">
+                                                <option value="Не выполнено"
+                                                    {% if item.status == "Не выполнено" %}selected{% endif %}>
+                                                    Не выполнено
+                                                </option>
+                                                <option value="Выполняется"
+                                                    {% if item.status == "Выполняется" %}selected{% endif %}>
+                                                    Выполняется
+                                                </option>
+                                                <option value="Выполнено"
+                                                    {% if item.status == "Выполнено" %}selected{% endif %}>
+                                                    Выполнено
+                                                </option>
+                                            </select>
+                                            <button type="submit" class="small-button">
+                                                Сохранить
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="empty-message">
+                    Обязательства пока не добавлены.
+                </p>
+            {% endif %}
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            ContractControl — система контроля исполнения договоров
+        </div>
+    </footer>
+</body>
+</html>

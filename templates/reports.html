@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Отчёты — ContractControl</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<header class="header">
+    <div class="container header-content">
+        <div class="logo">ContractControl</div>
+        <nav>
+            <a href="/">Главная</a>
+            <a href="/contracts">Договоры</a>
+            <a href="/counterparties">Контрагенты</a>
+            <a href="/obligations">Обязательства</a>
+            <a href="/reports">Отчёты</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container" style="padding-bottom: 100px;">
+
+    <section class="welcome">
+        <h1>Отчёты и аналитика</h1>
+        <p>Сводная информация об исполнении договоров</p>
+    </section>
+
+    <section class="stats">
+
+        <div class="stat-card">
+            <span>Всего договоров</span>
+            <strong>{{ total_contracts }}</strong>
+        </div>
+
+        <div class="stat-card">
+            <span>Действующие договоры</span>
+            <strong>{{ active_contracts }}</strong>
+        </div>
+
+        <div class="stat-card">
+            <span>Контрагенты</span>
+            <strong>{{ total_counterparties }}</strong>
+        </div>
+
+        <div class="stat-card">
+            <span>Общая сумма договоров</span>
+            <strong>{{ "%.2f"|format(total_amount) }} ₽</strong>
+        </div>
+
+        <div class="stat-card">
+            <span>Всего обязательств</span>
+            <strong>{{ total_obligations }}</strong>
+        </div>
+
+        <div class="stat-card">
+            <span>Выполнено</span>
+            <strong>{{ completed_obligations }}</strong>
+        </div>
+
+        <div class="stat-card warning">
+            <span>Просрочено</span>
+            <strong>{{ overdue_obligations }}</strong>
+        </div>
+
+        <div class="stat-card">
+            <span>Срок исполнения до 7 дней</span>
+            <strong>{{ upcoming_obligations }}</strong>
+        </div>
+
+    </section>
+
+    <section class="recent">
+        <h2>Договоры по статусам</h2>
+
+        {% if contract_statuses %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Статус договора</th>
+                        <th>Количество</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in contract_statuses %}
+                    <tr>
+                        <td>{{ item.status }}</td>
+                        <td>{{ item.count }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="empty-message">Договоры пока отсутствуют.</p>
+        {% endif %}
+    </section>
+
+    <section class="recent">
+        <h2>Обязательства по статусам</h2>
+
+        {% if obligation_statuses %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Статус обязательства</th>
+                        <th>Количество</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in obligation_statuses %}
+                    <tr>
+                        <td>{{ item.status }}</td>
+                        <td>{{ item.count }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="empty-message">Обязательства пока отсутствуют.</p>
+        {% endif %}
+    </section>
+
+</main>
+
+<footer>
+    <div class="container">
+        ContractControl — система контроля исполнения договоров
+    </div>
+</footer>
+
+</body>
+</html>
